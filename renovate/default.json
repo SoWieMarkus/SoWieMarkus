@@ -75,6 +75,29 @@
       "automerge": true
     },
     {
+      "description": "Kotlin compiler, its Gradle plugins and KSP move together; always review",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["org.jetbrains.kotlin{/,}**", "com.google.devtools.ksp{/,}**"],
+      "groupName": "kotlin",
+      "groupSlug": "kotlin",
+      "automerge": false
+    },
+    {
+      "description": "Android Gradle plugin updates often need build changes; always review",
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["com.android.application{/,}**", "com.android.library{/,}**", "com.android.tools.build:gradle"],
+      "groupName": "android gradle plugin",
+      "groupSlug": "agp",
+      "automerge": false
+    },
+    {
+      "description": "Never automerge the Gradle wrapper; it runs with full access at build time",
+      "matchManagers": ["gradle-wrapper"],
+      "groupName": "gradle wrapper",
+      "groupSlug": "gradle-wrapper",
+      "automerge": false
+    },
+    {
       "description": "Python: one PR for all non-major updates",
       "matchManagers": ["pep621", "pip_requirements", "poetry"],
       "matchUpdateTypes": ["minor", "patch"],

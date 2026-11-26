@@ -1,0 +1,125 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate preset for SoWieMarkus and narfsquad repositories: monthly, grouped per ecosystem, automerge non-major when CI is green",
+  "extends": [
+    "config:best-practices",
+    "helpers:pinGitHubActionDigestsToSemver",
+    ":semanticCommits",
+    ":semanticCommitScopeDisabled"
+  ],
+  "semanticCommitType": "deps",
+  "assignees": ["SoWieMarkus"],
+  "labels": ["dependencies"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 6am on the first day of the month"],
+  "prHourlyLimit": 0,
+  "rebaseWhen": "conflicted",
+  "rangeStrategy": "bump",
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"],
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "platformAutomerge": true,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes come right away, skip the release age wait and always need review",
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null,
+    "automerge": false,
+    "labels": ["dependencies", "security"]
+  },
+  "lockFileMaintenance": {
+    "description": "Lock file maintenance has no release timestamps, so the release age check cannot apply",
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"],
+    "automerge": true,
+    "minimumReleaseAge": null
+  },
+  "packageRules": [
+    {
+      "description": "Major updates only get a PR after approval on the dependency dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "npm: one PR for all non-major updates",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm dependencies",
+      "groupSlug": "npm",
+      "automerge": true
+    },
+    {
+      "description": "Go modules: one PR for all non-major updates",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "go modules",
+      "groupSlug": "gomod",
+      "automerge": true
+    },
+    {
+      "description": "Keep the Go toolchain directive and Docker base images in sync; needs review",
+      "matchPackageNames": ["go", "golang"],
+      "groupName": "go toolchain",
+      "groupSlug": "go-toolchain",
+      "automerge": false
+    },
+    {
+      "description": "Gradle: one PR for all non-major updates",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "gradle dependencies",
+      "groupSlug": "gradle",
+      "automerge": true
+    },
+    {
+      "description": "Python: one PR for all non-major updates",
+      "matchManagers": ["pep621", "pip_requirements", "poetry"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "python dependencies",
+      "groupSlug": "python",
+      "automerge": true
+    },
+    {
+      "description": "GitHub Actions: one PR for all non-major and digest updates",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "github actions",
+      "groupSlug": "github-actions",
+      "automerge": true
+    },
+    {
+      "description": "Docker: one PR for all non-major and digest updates",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "docker images",
+      "groupSlug": "docker",
+      "automerge": true
+    },
+    {
+      "description": "Docker digest refreshes carry OS security patches and often lack release timestamps; allow them after 7 days",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "minimumReleaseAge": "7 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "In 0.x versions a minor bump may break things, so these need a review",
+      "matchCurrentVersion": "/^v?0\\./",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Tool versions in workflows annotated with '# renovate:' comments",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: (?<currentValue>\\S+)"
+      ]
+    }
+  ]
+}
